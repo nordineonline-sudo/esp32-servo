@@ -1,6 +1,10 @@
-# Servo ESP32-C3 avec ESPHome
+# Servo ESP32-C3
 
-Le firmware actif est défini dans `esphome.yaml`.
+Le projet fournit deux firmwares :
+
+- `esphome.yaml` : configuration ESPHome documentée ci-dessous ;
+- `platformio.ini` et `src/main.cpp` : version PlatformIO/Arduino avec point
+  d'accès local, interface web et mouvement automatique.
 
 ## Câblage
 
@@ -19,6 +23,12 @@ Ne pas alimenter le SG90 depuis la sortie 3,3 V de l'ESP32-C3.
 
 Copiez `secrets.example.yaml` vers `secrets.yaml`, puis renseignez les
 identifiants. Le fichier `secrets.yaml` est ignoré par Git.
+
+Pour la version PlatformIO, copiez `include/secrets.example.h` vers
+`include/secrets.h`. Ce second fichier contenant les identifiants est
+également ignoré par Git.
+
+## Version ESPHome
 
 - Puissance TX : 8,5 dBm
 - Point d'accès local : désactivé
@@ -57,3 +67,21 @@ mbpoll -m tcp -a 1 -r 0 -c 1 -t 0 esp32-servo.local
 
 Les commandes web, Home Assistant et Modbus mettent à jour la même entité
 `Angle servo`.
+
+## Version PlatformIO
+
+Compiler :
+
+```sh
+pio run
+```
+
+Téléverser :
+
+```sh
+pio run --target upload
+```
+
+La version PlatformIO démarre un point d'accès `ESP32-C3-Servo`, sert une page
+web sur `http://192.168.4.1/` et alterne automatiquement l'angle du servo
+toutes les cinq secondes.
