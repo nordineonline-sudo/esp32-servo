@@ -1,0 +1,83 @@
+esphome:
+  name: esp32-servo
+  friendly_name: ESP32 Servo
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 8.5dB
+  power_save_mode: none
+  reboot_timeout: 15min
+
+web_server:
+  port: 1000
+  version: 3
+
+output:
+  - platform: ledc
+    id: servo_pwm
+    pin: GPIO4
+    frequency: 50Hz
+
+servo:
+  - id: sg90
+    output: servo_pwm
+    min_level: 2.5%
+    idle_level: 7.5%
+    max_level: 12.5%
+    restore: true
+
+number:
+  - platform: template
+    id: servo_angle
+    name: "Angle servo"
+    unit_of_measurement: "°"
+    min_value: 0
+    max_value: 180
+    step: 1
+    initial_value: 90
+    restore_value: true
+    optimistic: true
+    set_action:
+      - servo.write:
+          id: sg90
+          level: !lambda 'return (x - 90.0f) / 90.0f;'
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/OffGridEurope/esphome-modbus-tcp-server
+      ref: ebcb1aa3b7b9c1fd4183591fbf3e098861b2cb34
+    components:
+      - modbus_tcp_server
+
+modbus_tcp_server:
+  - id: servo_modbus
+    port: 502
+    address: 0x01
+    max_clients: 4
+    registers:
+      - address: 0x0000
+        value_type: U_WORD
+        read_lambda: |-
+          return static_cast<uint16_t>(id(servo_angle).state);
+        write_lambda: |-
+          if (x > 180) {
+            return false;
+          }
+          auto call = id(servo_angle).make_call();
+          call.set_value(x);
+          call.perform();
+          return true;

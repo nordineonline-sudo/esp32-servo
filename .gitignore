@@ -1,0 +1,8 @@
+.pio/
+.esphome/
+build/
+include/secrets.h
+secrets.yaml
+include/
+src/
+platformio.ini
